@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trae Word Editor Commands</title>
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    <script>
+        // 初始化Office.js
+        Office.initialize = function(reason) {
+            console.log('Commands.html initialized:', reason);
+        };
+        
+        // 同步文档命令
+        function syncDocument() {
+            console.log('Sync document command executed');
+            
+            Word.run(function(context) {
+                // 这里可以添加同步文档的逻辑
+                return context.sync().then(function() {
+                    console.log('Document synced successfully');
+                });
+            }).catch(function(error) {
+                console.error('Error syncing document:', error);
+            });
+        }
+        
+        // 高亮修订命令
+        function highlightChanges() {
+            console.log('Highlight changes command executed');
+            
+            Word.run(function(context) {
+                // 启用修订模式
+                context.document.trackRevisions = true;
+                
+                return context.sync().then(function() {
+                    console.log('Track revisions enabled');
+                });
+            }).catch(function(error) {
+                console.error('Error enabling track revisions:', error);
+            });
+        }
+        
+        // 接受所有修订命令
+        function acceptAllChanges() {
+            console.log('Accept all changes command executed');
+            
+            Word.run(function(context) {
+                // 接受所有修订
+                context.document.acceptAllRevisions();
+                
+                return context.sync().then(function() {
+                    console.log('All revisions accepted');
+                });
+            }).catch(function(error) {
+                console.error('Error accepting all revisions:', error);
+            });
+        }
+        
+        // 拒绝所有修订命令
+        function rejectAllChanges() {
+            console.log('Reject all changes command executed');
+            
+            Word.run(function(context) {
+                // 拒绝所有修订
+                context.document.rejectAllRevisions();
+                
+                return context.sync().then(function() {
+                    console.log('All revisions rejected');
+                });
+            }).catch(function(error) {
+                console.error('Error rejecting all revisions:', error);
+            });
+        }
+    </script>
+</head>
+<body>
+    <!-- 这个页面不需要可见内容，只用于执行命令 -->
+    <div style="display: none;">
+        Trae Word Editor Commands
+    </div>
+</body>
+</html>

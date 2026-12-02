@@ -20,7 +20,7 @@ def get_selection_range(
     """
     获取文档中基于定位器的选择范围
     
-    这是一个统一的选择器函数，用于替换各个操作模块中重复的_get_selection_range实现。
+    优化版：优先从 AppContext 获取当前活动上下文的范围。
     
     Args:
         document: Word文档COM对象
@@ -30,16 +30,21 @@ def get_selection_range(
         
     Returns:
         选择范围的COM对象
-        
-    Raises:
-        WordDocumentError: 如果定位失败或文档不可用
-        ValueError: 如果提供的参数无效
     """
     if not document:
         raise WordDocumentError(
             ErrorCode.DOCUMENT_ERROR, 
             f"No active document found for {operation_name}"
         )
+
+    # 优先使用 AppContext 中管理的活动上下文
+    from ..mcp_service.app_context import AppContext
+    app_ctx = AppContext.get_instance()
+    active_context = app_ctx.get_active_context()
+    
+    # 如果没有提供特定定位器，且当前有活动上下文，则优先使用它
+    if locator is None and active_context and active_context.range:
+        return active_context.range
     
     try:
         # 验证document对象是否有效

@@ -83,7 +83,11 @@ dependencies = [
 ]
 
 [project.scripts]
+
 # Development and deployment scripts
+
 word_docx_tools = "word_docx_tools.main:run_server"
+
 word_docx_tools_dev = "word_docx_tools.main:run_server"
-word_docx_tools_http = "word_docx_tools.main:run_server --transport http --host 0.0.0.0 --port 8000"
+
+word_docx_tools_http = "word_docx_tools.main:run_http_server"

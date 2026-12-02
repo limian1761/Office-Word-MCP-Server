@@ -58,13 +58,47 @@ def test_close_document():
     assert context.get_active_document() is None
 
 
-@patch('win32com.client.Dispatch')
-def test_get_word_app_creates_instance(mock_dispatch):
+@patch('word_docx_tools.com_backend.com_manager.COMManager.get_word_app')
+
+
+@patch('word_docx_tools.com_backend.com_manager.COMManager.validate_word_app')
+
+
+def test_get_word_app_creates_instance(mock_validate, mock_get_app):
+
+
     """Test that get_word_app creates Word instance when needed."""
+
+
     context = AppContext()
+
+
     mock_word_app = MagicMock()
-    mock_dispatch.return_value = mock_word_app
+
+
+    mock_get_app.return_value = mock_word_app
+
+
+    mock_validate.return_value = True
+
+
     
+
+
+    # Reset instance state if needed, though AppContext is a singleton
+
+
+    context._word_app = None
+
+
+    
+
+
     result = context.get_word_app(create_if_needed=True)
+
+
     assert result == mock_word_app
-    mock_dispatch.assert_called_once_with("Word.Application")
+
+
+    mock_get_app.assert_called_once_with(create_if_needed=True)
+

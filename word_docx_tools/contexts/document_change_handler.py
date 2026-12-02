@@ -5,7 +5,7 @@ from win32com.client import CDispatch
 from ..mcp_service.core_utils import logger
 from ..common.exceptions import DocumentContextError, ErrorCode
 from ..com_backend.com_utils import handle_com_error
-from .context_control import DocumentContext
+from ..models.context import DocumentContext
 from .context_manager import get_context_manager
 
 

@@ -1,0 +1,172 @@
+[
+    {
+        "user_command": "把这节标题改成黑体小二",
+        "system_response": "已确认您要修改选中的标题样式。",
+        "tool_calls": [
+            {
+                "tool_name": "navigate_tools.get_active_context",
+                "params": {}
+            },
+            {
+                "tool_name": "text_operation",
+                "params": {
+                    "operation_type": "apply_formatting",
+                    "formatting": {
+                        "font_name": "黑体",
+                        "font_size": 18,
+                        "bold": true
+                    }
+                }
+            }
+        ],
+        "final_response": "已修改，修订痕迹已高亮，您可以接受或拒绝。"
+    },
+    {
+        "user_command": "把光标下面的这段删掉",
+        "system_response": "已确认您要删除光标下的段落。",
+        "tool_calls": [
+            {
+                "tool_name": "navigate_tools.get_active_context",
+                "params": {}
+            },
+            {
+                "tool_name": "text_operation",
+                "params": {
+                    "operation_type": "delete_text",
+                    "range_type": "paragraph"
+                }
+            }
+        ],
+        "final_response": "已修改，修订痕迹已高亮，您可以接受或拒绝。"
+    },
+    {
+        "user_command": "把这张图的题注改成图 5-12 量子纠缠示意图",
+        "system_response": "已确认您要修改选中图片的题注。",
+        "tool_calls": [
+            {
+                "tool_name": "navigate_tools.get_active_context",
+                "params": {}
+            },
+            {
+                "tool_name": "image_operation",
+                "params": {
+                    "operation_type": "update_caption",
+                    "caption_text": "图 5-12 量子纠缠示意图"
+                }
+            }
+        ],
+        "final_response": "已修改，修订痕迹已高亮，您可以接受或拒绝。"
+    },
+    {
+        "user_command": "把这段文字居中对齐",
+        "system_response": "已确认您要修改选中文字的对齐方式。",
+        "tool_calls": [
+            {
+                "tool_name": "navigate_tools.get_active_context",
+                "params": {}
+            },
+            {
+                "tool_name": "text_operation",
+                "params": {
+                    "operation_type": "apply_formatting",
+                    "formatting": {
+                        "alignment": "center"
+                    }
+                }
+            }
+        ],
+        "final_response": "已修改，修订痕迹已高亮，您可以接受或拒绝。"
+    },
+    {
+        "user_command": "把这节移到下一章末尾",
+        "system_response": "已确认您要移动当前节到下一章末尾。",
+        "tool_calls": [
+            {
+                "tool_name": "navigate_tools.get_active_context",
+                "params": {}
+            },
+            {
+                "tool_name": "range_operation",
+                "params": {
+                    "operation_type": "move_range",
+                    "target_location": "next_chapter_end"
+                }
+            }
+        ],
+        "final_response": "已修改，修订痕迹已高亮，您可以接受或拒绝。"
+    },
+    {
+        "user_command": "看目录",
+        "system_response": "已为您显示文档目录。",
+        "tool_calls": [
+            {
+                "tool_name": "document_operation",
+                "params": {
+                    "operation_type": "get_outline"
+                }
+            }
+        ],
+        "final_response": "已显示文档目录，您可以点击目录项跳转到对应章节。"
+    },
+    {
+        "user_command": "跳到第5章",
+        "system_response": "已为您跳转到第5章。",
+        "tool_calls": [
+            {
+                "tool_name": "navigate_tools.navigate_to_chapter",
+                "params": {
+                    "chapter_number": 5
+                }
+            }
+        ],
+        "final_response": "已跳转到第5章，光标已定位到该章节开头。"
+    },
+    {
+        "user_command": "选中这张图",
+        "system_response": "已为您选中当前图片。",
+        "tool_calls": [
+            {
+                "tool_name": "navigate_tools.select_image",
+                "params": {
+                    "image_position": "current"
+                }
+            }
+        ],
+        "final_response": "已选中当前图片，您可以进行后续操作。"
+    },
+    {
+        "user_command": "把光标下这段改成引文样式",
+        "system_response": "已确认您要修改光标下段落的样式为引文。",
+        "tool_calls": [
+            {
+                "tool_name": "navigate_tools.get_active_context",
+                "params": {}
+            },
+            {
+                "tool_name": "text_operation",
+                "params": {
+                    "operation_type": "apply_style",
+                    "style_name": "引文"
+                }
+            }
+        ],
+        "final_response": "已修改，修订痕迹已高亮，您可以接受或拒绝。"
+    },
+    {
+        "user_command": "添加参考文献",
+        "system_response": "已确认您要添加参考文献。",
+        "tool_calls": [
+            {
+                "tool_name": "navigate_tools.get_active_context",
+                "params": {}
+            },
+            {
+                "tool_name": "document_operation",
+                "params": {
+                    "operation_type": "add_reference"
+                }
+            }
+        ],
+        "final_response": "已添加参考文献，修订痕迹已高亮，您可以接受或拒绝。"
+    }
+]

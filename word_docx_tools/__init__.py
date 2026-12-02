@@ -7,11 +7,6 @@ Microsoft Word documents through the MCP (Model Context Protocol) server.
 The main entry point for the application is word_docx_tools.main.run_server().
 """
 
-# Import all operations
-from .operations import *
-# Import all tools
-from .tools import *
-
 # Package version
 __version__ = "1.1.9"
 

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trae Word Editor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100%;
+        }
+        .header {
+            background-color: #0078d4;
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .header .status {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        .content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: white;
+            border-right: 1px solid #e0e0e0;
+            padding: 16px;
+            overflow-y: auto;
+        }
+        .sidebar h2 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #666;
+        }
+        .sidebar .outline-item {
+            padding: 8px 12px;
+            margin-bottom: 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 13px;
+        }
+        .sidebar .outline-item:hover {
+            background-color: #f0f0f0;
+        }
+        .sidebar .outline-item.active {
+            background-color: #e6f2ff;
+            color: #0078d4;
+            font-weight: 500;
+        }
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: white;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+        .message {
+            margin-bottom: 16px;
+            display: flex;
+            align-items: flex-start;
+        }
+        .message.user {
+            justify-content: flex-end;
+        }
+        .message.bot {
+            justify-content: flex-start;
+        }
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .message.user .message-content {
+            background-color: #0078d4;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        .message.bot .message-content {
+            background-color: #f0f0f0;
+            color: #333;
+            border-bottom-left-radius: 4px;
+        }
+        .input-area {
+            padding: 16px;
+            border-top: 1px solid #e0e0e0;
+            background-color: white;
+        }
+        .input-container {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+        #message-input {
+            flex: 1;
+            min-height: 80px;
+            max-height: 200px;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            resize: vertical;
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        #message-input:focus {
+            outline: none;
+            border-color: #0078d4;
+            box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.2);
+        }
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        button.primary {
+            background-color: #0078d4;
+            color: white;
+        }
+        button.primary:hover {
+            background-color: #005a9e;
+        }
+        button.secondary {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        button.secondary:hover {
+            background-color: #e0e0e0;
+        }
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding: 8px;
+            background-color: #fafafa;
+            border-radius: 6px;
+        }
+        .toolbar button {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        .document-info {
+            background-color: #f8f9fa;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 12px;
+            color: #666;
+        }
+        .document-info div {
+            margin-bottom: 4px;
+        }
+        .document-info strong {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>Trae Word Editor</h1>
+            <div class="status" id="status">已连接</div>
+        </div>
+        
+        <!-- 内容区 -->
+        <div class="content">
+            <!-- 侧边栏 -->
+            <div class="sidebar">
+                <h2>文档大纲</h2>
+                <div class="outline" id="document-outline"></div>
+            </div>
+            
+            <!-- 聊天区 -->
+            <div class="chat-container">
+                <div class="chat-messages" id="chat-messages">
+                    <!-- 文档信息 -->
+                    <div class="document-info" id="document-info"></div>
+                    
+                    <!-- 欢迎消息 -->
+                    <div class="message bot">
+                        <div class="message-content">
+                            你好！我是Trae Word Editor，让我像改代码一样帮你改Word文档。
+                            <br><br>
+                            我可以：
+                            <ul>
+                                <li>实时同步你的文档内容和光标位置</li>
+                                <li>根据你的指令精准修改文档</li>
+                                <li>显示Git diff式的修订痕迹</li>
+                                <li>支持一键接受/拒绝修改</li>
+                            </ul>
+                            <br>
+                            请告诉我你想做什么，例如：
+                            <ul>
+                                <li>"把这节标题改成黑体小二"</li>
+                                <li>"把光标下面的这段删掉"</li>
+                                <li>"把这张图的题注改成图 5-12 量子纠缠示意图"</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 工具栏 -->
+                <div class="toolbar">
+                    <button class="secondary" onclick="syncDocument()">同步文档</button>
+                    <button class="secondary" onclick="highlightChanges()">高亮修订</button>
+                    <button class="secondary" onclick="acceptAllChanges()">接受所有修订</button>
+                    <button class="secondary" onclick="rejectAllChanges()">拒绝所有修订</button>
+                </div>
+                
+                <!-- 输入区 -->
+                <div class="input-area">
+                    <div class="input-container">
+                        <textarea 
+                            id="message-input" 
+                            placeholder="请输入你的指令..."
+                            onkeydown="if(event.keyCode === 13 && event.shiftKey) { event.preventDefault(); sendMessage(); }"
+                        ></textarea>
+                        <div class="button-group">
+                            <button class="primary" onclick="sendMessage()">发送</button>
+                            <button class="secondary" onclick="clearInput()">清空</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Office.js -->
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    
+    <!-- 主脚本 -->
+    <script>
+        // 初始化Office.js
+        Office.initialize = function(reason) {
+            console.log('Office.js initialized:', reason);
+            
+            // 初始化应用
+            initApp();
+            
+            // 注册事件监听
+            registerEventListeners();
+        };
+        
+        // 初始化应用
+        function initApp() {
+            // 合并同步操作，减少Word.run调用次数
+            syncAll();
+        }
+        
+        // 注册事件监听
+        function registerEventListeners() {
+            // 合并重复的事件监听
+            Office.context.document.addHandlerAsync(Office.EventType.DocumentSelectionChanged, function() {
+                syncCurrentPosition();
+                syncDocumentInfo();
+            });
+        }
+        
+        // 同步文档信息
+        function syncDocumentInfo() {
+            Word.run(function(context) {
+                var document = context.document;
+                document.load('name, properties');
+                
+                return context.sync().then(function() {
+                    var info = document.properties;
+                    var infoHtml = `
+                        <div><strong>文档名称:</strong> ${document.name}</div>
+                        <div><strong>段落数:</strong> ${info.paragraphCount || '未知'}</div>
+                        <div><strong>字数:</strong> ${info.wordCount || '未知'}</div>
+                        <div><strong>页数:</strong> ${info.pageCount || '未知'}</div>
+                    `;
+                    document.getElementById('document-info').innerHTML = infoHtml;
+                });
+            }).catch(function(error) {
+                console.error('Error syncing document info:', error);
+            });
+        }
+        
+        // 同步文档大纲
+        function syncDocumentOutline() {
+            Word.run(function(context) {
+                var paragraphs = context.document.body.paragraphs;
+                paragraphs.load('text, style');
+                
+                return context.sync().then(function() {
+                    var outline = '';
+                    paragraphs.items.forEach(function(paragraph, index) {
+                        if (paragraph.style.indexOf('Heading') === 0) {
+                            var level = parseInt(paragraph.style.replace('Heading', ''));
+                            var indent = (level - 1) * 16;
+                            outline += `<div class="outline-item" style="padding-left: ${indent}px" onclick="navigateToParagraph(${index})">
+                                ${paragraph.text.trim()}
+                            </div>`;
+                        }
+                    });
+                    document.getElementById('document-outline').innerHTML = outline;
+                });
+            }).catch(function(error) {
+                console.error('Error syncing document outline:', error);
+            });
+        }
+        
+        // 同步当前位置
+        function syncCurrentPosition() {
+            Word.run(function(context) {
+                var selection = context.document.getSelection();
+                selection.load('text, range');
+                
+                return context.sync().then(function() {
+                    // 更新状态栏
+                    if (selection.text) {
+                        document.getElementById('status').textContent = `已选中 ${selection.text.length} 个字符`;
+                    } else {
+                        document.getElementById('status').textContent = '已连接';
+                    }
+                });
+            }).catch(function(error) {
+                console.error('Error syncing current position:', error);
+            });
+        }
+        
+        // 合并所有同步操作，减少Word.run调用次数
+        function syncAll() {
+            Word.run(function(context) {
+                // 获取文档信息
+                var document = context.document;
+                document.load('name, properties');
+                
+                // 获取段落信息用于大纲
+                var paragraphs = context.document.body.paragraphs;
+                paragraphs.load('text, style');
+                
+                // 获取当前选择
+                var selection = context.document.getSelection();
+                selection.load('text, range');
+                
+                return context.sync().then(function() {
+                    // 同步文档信息
+                    var info = document.properties;
+                    var infoHtml = `
+                        <div><strong>文档名称:</strong> ${document.name}</div>
+                        <div><strong>段落数:</strong> ${info.paragraphCount || '未知'}</div>
+                        <div><strong>字数:</strong> ${info.wordCount || '未知'}</div>
+                        <div><strong>页数:</strong> ${info.pageCount || '未知'}</div>
+                    `;
+                    document.getElementById('document-info').innerHTML = infoHtml;
+                    
+                    // 同步文档大纲
+                    var outline = '';
+                    paragraphs.items.forEach(function(paragraph, index) {
+                        if (paragraph.style.indexOf('Heading') === 0) {
+                            var level = parseInt(paragraph.style.replace('Heading', ''));
+                            var indent = (level - 1) * 16;
+                            outline += `<div class="outline-item" style="padding-left: ${indent}px" onclick="navigateToParagraph(${index})">
+                                ${paragraph.text.trim()}
+                            </div>`;
+                        }
+                    });
+                    document.getElementById('document-outline').innerHTML = outline;
+                    
+                    // 同步当前位置
+                    if (selection.text) {
+                        document.getElementById('status').textContent = `已选中 ${selection.text.length} 个字符`;
+                    } else {
+                        document.getElementById('status').textContent = '已连接';
+                    }
+                });
+            }).catch(function(error) {
+                console.error('Error in syncAll:', error);
+            });
+        }
+        
+        // 导航到指定段落
+        function navigateToParagraph(index) {
+            Word.run(function(context) {
+                var paragraphs = context.document.body.paragraphs;
+                paragraphs.load('items');
+                
+                return context.sync().then(function() {
+                    if (index < paragraphs.items.length) {
+                        var paragraph = paragraphs.items[index];
+                        paragraph.select();
+                        syncCurrentPosition();
+                    }
+                });
+            }).catch(function(error) {
+                console.error('Error navigating to paragraph:', error);
+            });
+        }
+        
+        // 发送消息
+        function sendMessage() {
+            var input = document.getElementById('message-input');
+            var message = input.value.trim();
+            
+            if (!message) return;
+            
+            // 添加用户消息
+            addMessage('user', message);
+            
+            // 清空输入框
+            input.value = '';
+            
+            // 显示正在输入
+            addMessage('bot', '正在处理...');
+            
+            // 发送到Trae AI
+            processMessage(message);
+        }
+        
+        // 添加消息
+        function addMessage(sender, text) {
+            var messages = document.getElementById('chat-messages');
+            var messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.innerHTML = `<div class="message-content">${text}</div>`;
+            messages.appendChild(messageDiv);
+            messages.scrollTop = messages.scrollHeight;
+        }
+        
+        // 处理消息 - 模拟函数，实际使用中会调用Trae AI API
+        function processMessage(message) {
+            // 这里应该调用Trae AI API处理消息
+            // 为了演示，我们使用模拟响应
+            setTimeout(function() {
+                // 移除正在输入消息
+                var messages = document.getElementById('chat-messages');
+                messages.removeChild(messages.lastChild);
+                
+                // 添加响应
+                addMessage('bot', '已收到你的请求，正在修改文档...');
+                
+                // 模拟修改文档
+                simulateDocumentChange();
+            }, 1000);
+        }
+        
+        // 模拟文档修改 - 模拟函数，实际使用中会调用Word API
+        function simulateDocumentChange() {
+            // 这里应该调用Word API修改文档
+            // 为了演示，我们只显示修改结果
+            setTimeout(function() {
+                var messages = document.getElementById('chat-messages');
+                messages.removeChild(messages.lastChild);
+                
+                addMessage('bot', '已修改，修订痕迹已高亮，您可以接受或拒绝。');
+            }, 1000);
+        }
+        
+        // 同步文档
+        function syncDocument() {
+            addMessage('bot', '正在同步文档...');
+            
+            // 使用新的syncAll函数，减少Word.run调用次数
+            syncAll();
+            
+            setTimeout(function() {
+                var messages = document.getElementById('chat-messages');
+                messages.removeChild(messages.lastChild);
+                
+                addMessage('bot', '文档已同步。');
+            }, 1000);
+        }
+        
+        // 高亮修订
+        function highlightChanges() {
+            Word.run(function(context) {
+                // 启用修订模式
+                context.document.trackRevisions = true;
+                
+                return context.sync().then(function() {
+                    addMessage('bot', '已启用修订模式，所有修改将显示高亮痕迹。');
+                });
+            }).catch(function(error) {
+                console.error('Error enabling track revisions:', error);
+                addMessage('bot', '启用修订模式失败：' + error.message);
+            });
+        }
+        
+        // 接受所有修订
+        function acceptAllChanges() {
+            Word.run(function(context) {
+                // 接受所有修订
+                context.document.acceptAllRevisions();
+                
+                return context.sync().then(function() {
+                    addMessage('bot', '已接受所有修订。');
+                });
+            }).catch(function(error) {
+                console.error('Error accepting all revisions:', error);
+                addMessage('bot', '接受修订失败：' + error.message);
+            });
+        }
+        
+        // 拒绝所有修订
+        function rejectAllChanges() {
+            Word.run(function(context) {
+                // 拒绝所有修订
+                context.document.rejectAllRevisions();
+                
+                return context.sync().then(function() {
+                    addMessage('bot', '已拒绝所有修订。');
+                });
+            }).catch(function(error) {
+                console.error('Error rejecting all revisions:', error);
+                addMessage('bot', '拒绝修订失败：' + error.message);
+            });
+        }
+        
+        // 清空输入
+        function clearInput() {
+            document.getElementById('message-input').value = '';
+        }
+    </script>
+</body>
+</html>
